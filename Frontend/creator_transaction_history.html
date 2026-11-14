@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Transaction History</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+     /* Reset & Base */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: #f8f9fb;
+      min-height: 100vh; display: flex; flex-direction: column; color: #333
+    }
+    header {
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .container {
+      flex: 1;
+      max-width: 1000px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      animation: fadeIn 0.6s ease-in;
+    }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    h2 { margin-bottom: 20px; color: #357ABD; text-align: center; }
+
+    .filter { margin-bottom: 20px; }
+    .filter label { font-weight: bold; margin-right: 10px; }
+    select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    select:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 6px rgba(74,144,226,0.4);
+    }
+
+    .total {
+      margin: 15px 0;
+      font-weight: bold;
+      font-size: 1.1rem;
+      background: #eafbea;
+      color: #155724;
+      padding: 10px 15px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      border-radius: 8px; overflow: hidden;
+    }
+    table th, table td {
+      padding: 12px;
+      text-align: center;
+    }
+    table th {
+      background: #4a90e2;
+      color: white;
+      font-weight: 600;
+    }
+    table tr:nth-child(even) { background: #f9f9f9; }
+    table tr:hover { background: #f1f1f1; transition: 0.3s; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 60px;
+      right: -350px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+      border-left: 5px solid #2f80ed;
+    }
+    .toast.show { right: 20px; opacity: 1; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+     /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+   
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Transaction History</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+       <a href="creator_dashboard.html">Back</a>
+       <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Transaction Records</h2>
+    <div class="filter">
+      <label for="projectFilter">Filter by Project:</label>
+      <select id="projectFilter" onchange="renderTable()">
+        <option value="all">All Projects</option>
+      </select>
+    </div>
+    <div class="total" id="totalCredited">Total Credited: ₹0.00</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Project Title</th>
+          <th>Amount Credited</th>
+          <th>Request ID</th>
+          <th>Transaction Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="transactionsTable"></tbody>
+    </table>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+<script>
+   const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user || user.role !== "creator") {
+    showToast("❌ Access denied!");
+    window.location.href = "login.html";
+  }
+
+  let allTransactions = [];
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = "toast show";
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+  }
+
+  async function loadTransactions() {
+    try {
+      const res = await fetch(`http://localhost:5000/creator/${user.user_id}/transactions`);
+      if (!res.ok) throw new Error("Failed to load transactions");
+      allTransactions = await res.json();
+      showToast("Successfully loaded transactions.");
+
+      // Populate filter dropdown
+      const projectFilter = document.getElementById("projectFilter");
+      const projectTitles = [...new Set(allTransactions.map(t => t.project_title))];
+      projectTitles.forEach(title => {
+        const opt = document.createElement("option");
+        opt.value = title;
+        opt.textContent = title;
+        projectFilter.appendChild(opt);
+      });
+
+      renderTable();
+    } catch (err) {
+      console.error(err);
+      showToast("❌ Error loading transactions.");
+    }
+  }
+
+  function renderTable() {
+    const filter = document.getElementById("projectFilter").value;
+    const tableBody = document.getElementById("transactionsTable");
+    tableBody.innerHTML = "";
+
+    const filtered = filter === "all" ? allTransactions : allTransactions.filter(t => t.project_title === filter);
+
+    let total = 0;
+    filtered.forEach(tx => {
+      total += parseFloat(tx.amount);
+      const row = `
+        <tr>
+          <td>${tx.project_title}</td>
+          <td>₹${parseFloat(tx.amount).toFixed(2)}</td>
+          <td>${tx.request_id}</td>
+          <td>${new Date(tx.transaction_date).toLocaleString()}</td>
+          <td>${tx.status}</td>
+        </tr>`;
+      tableBody.innerHTML += row;
+    });
+
+    document.getElementById("totalCredited").textContent = `Total Credited: ₹${total.toFixed(2)}`;
+  }
+
+  loadTransactions();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>Contribute</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8f9fb; color: #333; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { background: linear-gradient(90deg, #4a90e2, #357ABD); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.6rem; }
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .container { flex: 1; max-width: 700px; margin: 30px auto; padding: 20px; animation: fadeIn 0.8s ease-in; }
+     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+     h2 { color: #357ABD; margin-bottom: 15px; text-align: center; }
+
+    form { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 20px; }
+    form input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; }
+    form input:focus { border-color: #4a90e2; outline: none; }
+    form button { width: 100%; padding: 12px; background: #4a90e2; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; font-size: 16px; }
+    form button:hover { background: #357ABD; transform: translateY(-2px); }
+
+    .info-box { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    .info-box p { margin: 6px 0; }
+    .status-success { color: green; font-weight: bold; }
+
+    /* Toast */
+    .toast { position: fixed; top: 60px; right: -350px; background: rgba(255,255,255,0.95); color: #333; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2000; transition: right 0.5s ease, opacity 0.5s ease; opacity: 0; border-left: 5px solid #2f80ed; }
+    .toast.show { right: 20px; opacity: 1; }
+
+     /* Footer */
+    footer { background: #eee; text-align: center; font-size: 0.9rem; color: #555; margin-top: auto; padding: 15px; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contribute to Campaign</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+    <a href="contributor.html">Back</a>
+    <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div id="projectDetails" class="info-box"></div>
+
+    <div class="info-box">
+      <p><b>Current Raised:</b> ₹<span id="raisedAmount">0</span></p>
+      <p id="statusMsg" class="status-success"></p>
+    </div>
+
+    <form id="contributeForm">
+      <h2>Enter Contribution</h2>
+      <input type="number" id="amount" placeholder="Enter Amount (₹)" required>
+      <p id="minMessage" style="color:red; font-weight:bold;"></p>
+      <button type="submit">Contribute</button>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+<script>
+  const user = JSON.parse(localStorage.getItem("user"));
+  const projectId = localStorage.getItem("selectedProject");
+   const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  if (!user || user.role !== "contributor") {
+    showToast("Access denied!");
+    window.location.href = "login.html";
+  }
+  if (!projectId) {
+    showToast("No campaign selected!");
+    window.location.href = "contributor.html";
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = "toast show";
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+  }
+
+  let minAmount = 0;
+  let goalAmount = 0;
+
+  async function loadProject() {
+    const res = await fetch(`http://localhost:5000/projects/${projectId}`);
+    const project = await res.json();
+    goalAmount = project.goal_amount;
+    minAmount = (goalAmount * 0.01).toFixed(2);
+
+    document.getElementById("projectDetails").innerHTML = `
+      <h2>${project.title}</h2>
+      <p><b>Description:</b> ${project.description}</p>
+      <p><b>Goal Amount:</b> ₹${goalAmount}</p>
+    `;
+    document.getElementById("minMessage").textContent =
+      `Minimum contribution required: ₹${minAmount} for Tiered rewards.`;
+
+    await loadRaised();
+  }
+
+  async function loadRaised() {
+    const res = await fetch(`http://localhost:5000/projects/${projectId}/raised`);
+    const { raised } = await res.json();
+    document.getElementById("raisedAmount").textContent = raised;
+    if (parseFloat(raised) >= parseFloat(goalAmount)) {
+      document.getElementById("contributeForm").style.display = "none";
+      document.getElementById("statusMsg").innerText =
+        `Congratulations! This project has reached its funding goal of ₹${goalAmount}!`;
+    }
+  }
+
+  document.getElementById("contributeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById("amount").value);
+
+    const raisedRes = await fetch(`http://localhost:5000/projects/${projectId}/raised`);
+    const { raised } = await raisedRes.json();
+    const remaining = goalAmount - parseFloat(raised);
+
+   if (amount <= 0) {
+      showToast("Contribution amount must be greater than zero!");
+      return;
+    }
+
+    if (remaining <= 0) {
+      showToast("This project has already reached its goal!");
+      return;
+    }
+    if (amount > remaining) {
+      showToast(`You cannot donate more than the remaining goal. Remaining allowed: ₹${remaining}`);
+      return;
+    }
+
+    localStorage.setItem("contributionAmount", amount);
+    showToast("Redirecting to payment...");
+    setTimeout(() => { window.location.href = "payments.html"; }, 1200);
+  });
+
+  loadProject();
+</script>
+</body>
+</html>

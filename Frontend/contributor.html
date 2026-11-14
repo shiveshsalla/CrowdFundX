@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>Contributor</title>
+  <style>
+    /* Reset & Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: #f8f9fb;
+  color: #333;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+header {
+  background: linear-gradient(90deg, #4a90e2, #357ABD);
+  color: #fff;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  font-size: 1.6rem;
+}
+
+/* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Container */
+.container {
+  flex: 1;
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 20px;
+  animation: fadeIn 0.8s ease-in;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.container h2 { color: #357ABD; margin-bottom: 15px; text-align: center; }
+
+
+/* Campaign Cards */
+.campaign-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: transform 0.3s;
+}
+
+.campaign-card:hover {
+  transform: translateY(-3px);
+}
+
+.campaign-card h3 {
+  color: #357ABD;
+  margin-bottom: 10px;
+}
+
+/* Footer */
+footer {
+  background: #eee;
+  padding: 15px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #555;
+}
+    .spotlight {
+      background: #fff9e6;
+      border: 1px solid #f5d36b;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+    }
+    .spotlight h3 {
+      color: #d48806;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+    .spotlight ul { list-style: none; padding: 0; margin: 0; }
+    .spotlight li {
+      padding: 6px 0;
+      font-weight: 500;
+      color: #444;
+      border-bottom: 1px dashed #f1d48f;
+    }
+    .spotlight li:last-child { border-bottom: none; }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-view { background:#4a90e2; color:#fff; }
+    .btn-view:hover { background:#357ABD; }
+    .btn-back { background:#6c757d; color:#fff; }
+    .btn-back:hover { background:#5a6268; }
+    .btn-contribute { background:#28a745; color:#fff; gap: 20px; }
+    .btn-contribute:hover { background:#218838; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 60px;
+      right: -350px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+      border-left: 5px solid #2f80ed;
+    }
+    .toast.show { right: 20px; opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contributor Dashboard</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+      <a href="contributor_transaction_history.html">Transactions History</a>
+      <a href="rewards.html">My Rewards</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Available Campaigns</h2>
+    <div id="campaignsList"></div>
+
+    <!-- Detailed campaign view (hidden by default) -->
+    <div id="campaignDetail" style="display:none;">
+      <button class="btn btn-back" onclick="backToList()" style="margin-bottom:15px;">⬅ Back</button>
+      <div class="campaign-card" id="detailCard"></div>
+      <div id="spotlightContainer" style="display:none;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+    if (!user || user.role !== "contributor") {
+      showToast("Access denied!");
+      window.location.href = "login.html";
+    }
+
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast show";
+      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+    }
+
+    async function loadCampaigns() {
+      try {
+        const res = await fetch("http://localhost:5000/projects");
+        const campaigns = await res.json();
+
+        const container = document.getElementById("campaignsList");
+        container.innerHTML = "";
+
+        if (campaigns.length === 0) {
+          container.innerHTML = "<p>No campaigns available right now.</p>";
+          return;
+        }
+
+        campaigns.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "campaign-card";
+          div.innerHTML = `
+            <h3>${c.title}</h3>
+            <p>${c.description}</p>
+            <button class="btn btn-view" onclick="viewCampaign(${c.project_id})">View Details</button>
+          `;
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to load campaigns");
+      }
+    }
+
+    async function viewCampaign(id) {
+      const res = await fetch("http://localhost:5000/projects");
+      const campaigns = await res.json();
+      const campaign = campaigns.find(c => c.project_id === id);
+
+      if (!campaign) return;
+
+      document.getElementById("campaignsList").style.display = "none";
+      document.getElementById("campaignDetail").style.display = "block";
+
+      document.getElementById("detailCard").innerHTML = `
+        <h2>${campaign.title}</h2>
+        <p><b>Creator Name:</b> ${campaign.creator_name}</p>
+        <p><b>Description:</b> ${campaign.description}</p>
+        <p><b>Problem Statement:</b> ${campaign.problem_statement}</p>
+        <p><b>Solution Idea:</b> ${campaign.solution_idea}</p>
+        <p><b>Budget Breakdown:</b> ${campaign.budget_breakdown}</p>
+        <p><b>Contact Email:</b> ${campaign.contact_email}</p>
+        <p><b>Social Links:</b> ${campaign.social_links}</p>
+        <p><b>Goal:</b> ₹${campaign.goal_amount}</p>
+        <button class="btn btn-contribute" onclick="contribute(${campaign.project_id})">Contribute</button>
+      `;
+
+      // ✅ Fetch supporters (Tier 3 only)
+      const supRes = await fetch(`http://localhost:5000/projects/${campaign.project_id}/supporters`);
+      if (supRes.ok) {
+        const supporters = await supRes.json();
+        const spotlight = document.getElementById("spotlightContainer");
+
+        if (supporters.length > 0) {
+          spotlight.style.display = "block";
+          spotlight.innerHTML = `
+            <div class="spotlight">
+              <h3>Supporter Spotlight</h3>
+              <ul>
+                ${supporters.map(s => `
+                  <li><b>${s.name}</b> supported this project. Thanks for bringing <i>${campaign.title}</i> closer to success!</li>
+                `).join("")}
+              </ul>
+            </div>
+          `;
+        } else {
+          spotlight.style.display = "none"; // hide if no tier 3 supporters
+        }
+      }
+    }
+
+    function backToList() {
+      document.getElementById("campaignsList").style.display = "block";
+      document.getElementById("campaignDetail").style.display = "none";
+    }
+
+    function contribute(projectId) {
+      localStorage.setItem("selectedProject", projectId);
+      showToast("Redirecting to contribute...");
+      setTimeout(() => { window.location.href = "contribute.html"; }, 1200);
+    }
+
+    loadCampaigns();
+  </script>
+</body>
+</html>

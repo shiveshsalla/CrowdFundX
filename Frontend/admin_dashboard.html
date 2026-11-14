@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>Admin Dashboard</title>
+  <style>
+    /* Reset & Base */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8f9fb; color: #333; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: relative;
+    }
+    header h1 { font-size: 1.6rem; }
+
+     /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Container */
+    .container { flex: 1; max-width: 1100px; margin: 30px auto; padding: 20px; animation: fadeIn 0.8s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .container h2 { color: #357ABD; margin-bottom: 15px; }
+
+    /* Campaign Cards */
+    .campaign-card {
+      background: white; border-radius: 12px; padding: 20px; margin: 15px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.3s;
+    }
+    .campaign-card:hover { transform: translateY(-3px); }
+    .campaign-card h3 { color: #357ABD; margin-bottom: 10px; }
+
+    /* Buttons */
+    button {
+      padding: 8px 15px; border: none; border-radius: 6px; cursor: pointer;
+      font-weight: 600; transition: 0.3s;
+    }
+    .btn-approve { background: #28a745; color: white; }
+    .btn-approve:hover { background: #218838; }
+    .btn-reject { background: #dc3545; color: white; }
+    .btn-reject:hover { background: #b02a37; }
+
+    /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+
+    /* Toast (Single Style) */
+  .toast {
+    position: fixed;
+    top: 60px;
+    right: -350px;
+    background: rgba(255, 255, 255, 0.95); /* soft white glass */
+    color: #333;
+    padding: 12px 18px;
+    border-radius: 12px;          /* rounded */
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* light shadow */
+    z-index: 2000;
+    transition: right 0.5s ease, opacity 0.5s ease;
+    opacity: 0;
+    border-left: 5px solid #2f80ed; /* single accent color */
+  }
+  .toast.show {
+    right: 20px;
+    opacity: 1;
+  }
+
+    /* Confirm Modal */
+    .modal {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: none; justify-content: center; align-items: center;
+      background: rgba(0,0,0,0.5); z-index: 3000;
+    }
+    .modal-content {
+      background: white; padding: 20px; border-radius: 10px;
+      max-width: 400px; text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    .modal-content h3 { margin-bottom: 15px; }
+    .modal-actions { display: flex; justify-content: space-around; margin-top: 20px; }
+    
+    .empty-msg {
+  display: flex;
+  justify-content: center;  /* horizontal */
+  align-items: center;      /* vertical */
+  height: 100%;             /* take full height of container */
+  text-align: center;
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Admin Dashboard</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+      <a href="admin_transaction_history.html">Transaction History</a>
+      <a href="admin_payouts.html">Payouts</a>
+      <a href="admin_withdrawals.html">Withdrawal Requests</a>
+      <a href="admin_financials.html">Project Donation Overview</a>
+      <a href="rewardform.html">Rewards</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Pending Campaign Approvals</h2>
+    <div id="pendingCampaigns"></div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h3 id="confirmMessage">Are you sure?</h3>
+      <div class="modal-actions">
+        <button class="btn-approve" id="confirmYes">Yes</button>
+        <button class="btn-reject" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = "http://localhost:5000";
+    const toast = document.getElementById("toast");
+    const modal = document.getElementById("confirmModal");
+    const confirmMsg = document.getElementById("confirmMessage");
+    const menuBtn = document.getElementById("menuBtn");
+    const dropdown = document.getElementById("menuDropdown");
+
+    let confirmCallback = null;
+
+    // Toast
+      function showToast(msg) {
+    toast.textContent = msg;
+    toast.className = "toast show";
+    setTimeout(() => { toast.className = "toast"; }, 2500);
+  }
+
+
+    // Modal
+    function openModal(message, callback) {
+      confirmMsg.textContent = message;
+      modal.style.display = "flex";
+      confirmCallback = callback;
+    }
+    function closeModal() { modal.style.display = "none"; }
+
+    document.getElementById("confirmYes").addEventListener("click", () => {
+      if (confirmCallback) confirmCallback();
+      closeModal();
+    });
+
+    // Menu toggle
+    function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+    // Fetch campaigns
+    async function loadPendingCampaigns() {
+      try {
+        const res = await fetch(`${apiBase}/projects/pending`);
+        const campaigns = await res.json();
+
+        const container = document.getElementById("pendingCampaigns");
+        container.innerHTML = "";
+
+        if (campaigns.length === 0) {
+  container.innerHTML = `
+    <div class="empty-msg">
+      <p>No pending campaigns</p>
+    </div>`;
+  return;
+}
+
+
+        campaigns.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "campaign-card";
+          div.innerHTML = `
+            <h3>${c.title}</h3>
+            <p><b>Creator Name:</b> ${c.creator_name}</p>
+            <p><b>Description:</b> ${c.description}</p>
+            <p><b>Problem Statement:</b> ${c.problem_statement}</p>
+            <p><b>Solution Idea:</b> ${c.solution_idea}</p>
+            <p><b>Budget Breakdown:</b> ${c.budget_breakdown}</p>
+            <p><b>Contact Email:</b> ${c.contact_email}</p>
+            <p><b>Social Links:</b> ${c.social_links}</p>
+            <p><b>Goal Amount:</b> ₹${c.goal_amount}</p>
+            <p><b>ID Proof:</b> <a href="${apiBase}/projects/${c.project_id}/idproof" target="_blank">📄 View Document</a></p>
+            <div style="margin-top:10px;">
+              <button class="btn-approve" onclick="confirmApprove(${c.project_id})">Approve</button>
+              <button class="btn-reject" onclick="confirmReject(${c.project_id})">Reject</button>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error("Error fetching campaigns", err);
+        showToast("Error fetching campaigns", "error");
+      }
+    }
+
+    // Approve/Reject
+    function confirmApprove(id) {
+      openModal("Do you want to approve this campaign?", async () => {
+        showToast("Campaign Approved (Creator will be notified)", "success");
+        // Run after alert closes 
+        setTimeout(() => { 
+          loadPendingCampaigns(); 
+        }, 100);
+        await fetch(`${apiBase}/projects/${id}/approve`, { method: "PUT" }).catch(()=>{});
+      });
+    }
+    function confirmReject(id) {
+      openModal("Do you want to reject this campaign?", async () => {
+        showToast("Campaign Rejected (Creator will be notified)", "error");
+        // Run after alert closes 
+        setTimeout(() => { 
+          loadPendingCampaigns(); 
+        }, 100);
+        await fetch(`${apiBase}/projects/${id}/reject`, { method: "PUT" }).catch(()=>{});
+      });
+    }
+
+    loadPendingCampaigns();
+  </script>
+</body>
+</html>

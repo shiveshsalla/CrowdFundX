@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Withdrawal Requests</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+    /* Reset & Base */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+
+    body { background: #f8f9fb; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: #fff; padding: 15px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Container */
+    .container {
+      flex: 1;
+      max-width: 1100px; margin: 25px auto;
+      background: #fff; padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      animation: fadeIn 0.8s ease-in;
+    }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    h2 { margin-bottom: 20px; color: #357ABD; text-align: center; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+    th { background: #4a90e2; color: #fff; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    tr:hover { background: #f1f7ff; }
+
+    /* Buttons */
+   /* Action Buttons */
+  .action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px; /* space between buttons */
+  }
+
+  .action-buttons button {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 20px;  /* pill shape */
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .approve {
+    background: #28a745;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(40,167,69,0.2);
+  }
+  .approve:hover {
+    background: #218838;
+    box-shadow: 0 3px 8px rgba(40,167,69,0.3);
+    transform: translateY(-2px);
+  }
+
+  .reject {
+    background: #dc3545;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(220,53,69,0.2);
+  }
+  .reject:hover {
+    background: #b02a37;
+    box-shadow: 0 3px 8px rgba(220,53,69,0.3);
+    transform: translateY(-2px);
+  }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 60px; right: -350px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333; padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px; font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000; transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0; border-left: 5px solid #2f80ed;
+    }
+    .toast.show { right: 20px; opacity: 1; }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; z-index: 3000;
+      left: 0; top: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4); align-items: center; justify-content: center;
+    }
+    .modal-content {
+      background: #fff; padding: 20px; border-radius: 10px;
+      width: 350px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content h3 { margin-bottom: 15px; color: #333; }
+    .modal-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+    .confirm-btn { background: #28a745; color: white; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; }
+    .cancel-btn { background: #dc3545; color: white; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; }
+
+    @keyframes fadeIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
+
+     /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Withdrawal Requests</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+      <a href="admin_dashboard.html">Back</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Pending Withdrawal Requests</h2>
+    <table id="withdrawalsTable">
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Creator</th>
+          <th>Project Title</th>
+          <th>Bank</th>
+          <th>Account No.</th>
+          <th>Amount Requested</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="withdrawalsBody">
+        <tr><td colspan="9">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalMessage">Are you sure?</h3>
+      <div class="modal-actions">
+        <button class="confirm-btn" id="confirmYes">Yes</button>
+        <button class="cancel-btn" id="confirmNo">Cancel</button>
+      </div>
+    </div>
+  </div>
+  
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+<script>
+  const user = JSON.parse(localStorage.getItem("user"));
+  const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+  if (!user || user.role !== "admin") {
+    showToast("❌ Access denied!");
+    window.location.href = "login.html";
+  }
+
+
+  // ✅ Toast
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = "toast show";
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+  }
+
+  // ✅ Modal logic
+  let currentAction = null;
+  let currentId = null;
+  function openConfirm(action, id) {
+    currentAction = action;
+    currentId = id;
+    document.getElementById("modalMessage").textContent = `Are you sure you want to ${action} this withdrawal?`;
+    document.getElementById("confirmModal").style.display = "flex";
+  }
+  document.getElementById("confirmYes").addEventListener("click", () => {
+    document.getElementById("confirmModal").style.display = "none";
+    if (currentAction === "approve") processApproval(currentId);
+    if (currentAction === "reject") processRejection(currentId);
+  });
+  document.getElementById("confirmNo").addEventListener("click", () => {
+    document.getElementById("confirmModal").style.display = "none";
+  });
+
+  // ✅ Fetch withdrawals
+  async function loadWithdrawals() {
+    try {
+      const res = await fetch("http://localhost:5000/withdrawals/pending");
+      const withdrawals = await res.json();
+
+      const body = document.getElementById("withdrawalsBody");
+      body.innerHTML = "";
+
+      if (withdrawals.length === 0) {
+        body.innerHTML = `<tr><td colspan="9">No pending withdrawals.</td></tr>`;
+        return;
+      }
+
+      withdrawals.forEach(w => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${w.request_id}</td>
+          <td>${w.creator_name}</td>
+          <td>${w.project_title}</td>
+          <td>${w.bank_name || "-"}</td>
+          <td>${w.account_number ? "****" + w.account_number.slice(-4) : "-"}</td>
+          <td>₹${w.amount_request}</td>
+          <td>${new Date(w.request_date).toLocaleDateString()}</td>
+          <td>
+             <div class="action-buttons">
+              <button class="approve" onclick="openConfirm('approve', ${w.request_id})">Approve</button>
+              <button class="reject" onclick="openConfirm('reject', ${w.request_id})">Reject</button>
+            </div>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    } catch (err) {
+      console.error("Error loading withdrawals:", err);
+      showToast("❌ Failed to load withdrawals.");
+    }
+  }
+
+  async function processApproval(id) {
+    try {
+      const res = await fetch(`http://localhost:5000/withdrawals/${id}/approve`, { method: "PUT" });
+      const data = await res.json();
+      showToast(data.message || "✅ Withdrawal approved.");
+      loadWithdrawals();
+    } catch {
+      showToast("❌ Error approving withdrawal.");
+    }
+  }
+
+  async function processRejection(id) {
+    try {
+      const res = await fetch(`http://localhost:5000/withdrawals/${id}/reject`, { method: "PUT" });
+      const data = await res.json();
+      showToast(data.message || "❌ Withdrawal rejected.");
+      loadWithdrawals();
+    } catch {
+      showToast("❌ Error rejecting withdrawal.");
+    }
+  }
+
+  loadWithdrawals();
+</script>
+</body>
+</html>

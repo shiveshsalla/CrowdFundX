@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrowdFundX - Secure Payment</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.5rem; font-weight: 600; color: #fff; }
+
+    .payment-box {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      padding: 30px;
+      max-width: 440px;
+      width: 100%;
+      margin-top: 40px;
+      transition: 0.3s;
+    }
+    .payment-box:hover { transform: translateY(-2px); }
+    .payment-box h2 { text-align: center; color: #357ABD; margin-bottom: 12px; font-size: 1.4rem; }
+    .summary { text-align: center; margin: 6px 0; font-size: 15px; color: #555; }
+
+    /* Tabs */
+    .tabs { display: flex; justify-content: space-around; margin: 25px 0; }
+    .tabs button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      background: #eef2f9;
+      margin: 0 6px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #555;
+      transition: 0.3s;
+    }
+    .tabs button.active {
+      background: #4a90e2;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(74,144,226,0.4);
+    }
+    .tabs button:hover:not(.active) {
+      background: #dce4f7;
+    }
+
+    /* Inputs */
+    .tab-content input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s ease-in-out;
+    }
+    .tab-content input:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 6px rgba(74,144,226,0.3);
+      outline: none;
+    }
+
+    /* Buttons */
+    .pay-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 15px;
+      transition: 0.3s;
+      box-shadow: 0 4px 10px rgba(40,167,69,0.3);
+    }
+    .pay-btn:hover { background: linear-gradient(90deg, #218838, #17a589); transform: translateY(-2px); }
+
+    .cancel-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(90deg, #dc3545, #e55353);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 500;
+      margin-top: 12px;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(220,53,69,0.3);
+      transition: 0.3s;
+    }
+    .cancel-btn:hover { background: linear-gradient(90deg, #b02a37, #c92a2a); transform: translateY(-2px); }
+
+     /* Toast */
+    .toast {
+      position: fixed;
+      top: 60px;
+      right: -350px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+      border-left: 5px solid #2f80ed;
+    }
+    .toast.show {
+      right: 20px;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CrowdFundX Secure Payment</h1>
+  </header>
+
+  <div class="payment-box">
+    <h2>Make Your Payment</h2>
+    <p class="summary" id="projectTitle"></p>
+    <p class="summary" id="amountSummary"></p>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="active" onclick="showTab('card')">Card</button>
+      <button onclick="showTab('upi')">UPI</button>
+    </div>
+
+    <!-- Card Payment -->
+    <div id="card" class="tab-content">
+      <input type="text" placeholder="Card Number (16 digits)" maxlength="16">
+      <input type="text" placeholder="Card Holder Name">
+      <input type="text" placeholder="Expiry Date (MM/YY)">
+      <input type="password" placeholder="CVV" maxlength="3">
+    </div>
+
+    <!-- UPI Payment -->
+    <div id="upi" class="tab-content" style="display:none;">
+      <input type="text" placeholder="Enter UPI ID (example@upi)">
+    </div>
+
+    <button class="pay-btn" onclick="makePayment()">Pay Now </button>
+    <button class="cancel-btn" onclick="cancelPayment()">Cancel Payment</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+<script>
+  const user = JSON.parse(localStorage.getItem("user"));
+  const projectId = localStorage.getItem("selectedProject");
+  const amount = localStorage.getItem("contributionAmount");
+
+  if (!user || user.role !== "contributor") {
+    showToast("Access denied!");
+    window.location.href = "login.html";
+  }
+  if (!projectId || !amount) {
+    showToast("No project or amount selected!");
+    window.location.href = "contributor.html";
+  }
+
+  async function loadProjectTitle() {
+  const res = await fetch(`http://localhost:5000/projects/${projectId}`);
+  if (res.ok) {
+    const project = await res.json();
+    document.getElementById("projectTitle").textContent = "Title: " + project.title;
+  } else {
+    document.getElementById("projectTitle").textContent = "Unknown Project";
+  }
+}
+loadProjectTitle();
+  document.getElementById("amountSummary").textContent = "Contribution Amount: ₹" + amount;
+
+  function showTab(tabId) {
+    document.querySelectorAll(".tab-content").forEach(div => div.style.display = "none");
+    document.querySelectorAll(".tabs button").forEach(btn => btn.classList.remove("active"));
+    document.getElementById(tabId).style.display = "block";
+    event.target.classList.add("active");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = `toast show`;
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+  }
+
+  async function makePayment() {
+    // Card validation
+    if (document.querySelector("#card").style.display !== "none") {
+      const cardNum = document.querySelector("#card input[placeholder='Card Number (16 digits)']").value.trim();
+      const cardHolder = document.querySelector("#card input[placeholder='Card Holder Name']").value.trim();
+      const expiry = document.querySelector("#card input[placeholder='Expiry Date (MM/YY)']").value.trim();
+      const cvv = document.querySelector("#card input[placeholder='CVV']").value.trim();
+
+      if (!/^\d{16}$/.test(cardNum)) { showToast("Invalid card number. Must be 16 digits."); return; }
+      if (cardHolder === "") { showToast("Please enter the card holder name."); return; }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) { showToast("Invalid expiry date format. Use MM/YY."); return; }
+      if (!/^\d{3}$/.test(cvv)) { showToast("Invalid CVV. Must be 3 digits."); return; }
+    }
+
+    // UPI validation
+    if (document.querySelector("#upi").style.display !== "none") {
+      const upiId = document.querySelector("#upi input[placeholder='Enter UPI ID (example@upi)']").value.trim();
+      if (!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upiId)) {
+        showToast("Invalid UPI ID. Example: username@upi");
+        return;
+      }
+    }
+
+    localStorage.setItem("pendingPayment", JSON.stringify({
+      project_id: projectId,
+      user_id: user.user_id,
+      amount,
+      action: "success"
+    }));
+
+    showToast("Processing payment...");
+    setTimeout(() => window.location.href = "loader.html", 1500);
+  }
+
+  async function cancelPayment() {
+    await fetch("http://localhost:5000/payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, user_id: user.user_id, amount, action: "failed" })
+    });
+    showToast("Payment cancelled. No money deducted.");
+    setTimeout(() => window.location.href = "contributor.html", 1500);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Payouts - CrowdFundX</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+     * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8f9fb;
+      min-height: 100vh; display: flex; flex-direction: column; color: #333 }
+
+    header {
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    header h1 { margin: 0; font-size: 1.4rem; }
+    
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+
+    .container {
+      flex: 1;
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+      color: #357ABD; ;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+
+    th {
+      background: #4a90e2;
+      color: #fff;
+    }
+
+    tr:nth-child(even) { background: #f9f9f9; }
+    tr:hover { background: #f1f1f1; }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .pay-btn { background: #28a745; color: #fff; }
+    .pay-btn:hover { background: #218838; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 60px;
+      right: -350px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+      border-left: 5px solid #2f80ed;
+    }
+    .toast.show {
+      right: 20px;
+      opacity: 1;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 3000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content h3 { margin-bottom: 15px; color: #333; }
+    .modal-actions { margin-top: 20px; display: flex; justify-content: center; gap: 10px; }
+    .confirm-btn { background: #28a745; color: white; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; }
+    .cancel-btn { background: #dc3545; color: white; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; }
+
+    @keyframes fadeIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
+
+     /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Payouts</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+      <a href="admin_dashboard.html">Back</a>
+      <a href="admin_withdrawals.html">Withdrawals Requests</a>
+      <a href="admin_transaction_history.html">Transaction History</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Approved Withdrawals Awaiting Payment</h2>
+    <table id="payoutsTable">
+      <thead>
+        <tr>
+          <th>Creator</th>
+          <th>Project Title</th>
+          <th>Amount</th>
+          <th>Bank</th>
+          <th>Account No.</th>
+          <th>Account Holder</th>
+          <th>IFSC Code</th>
+          <th>Request Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="payoutsList">
+        <tr><td colspan="9" style="text-align:center;">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h3>Are you sure you want to process this payment?</h3>
+      <div class="modal-actions">
+        <button class="confirm-btn" id="confirmYes">Yes, Proceed</button>
+        <button class="cancel-btn" id="confirmNo">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+<script>
+  const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.className = "toast show";
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+  }
+
+  async function loadPayouts() {
+    try {
+      const res = await fetch("http://localhost:5000/withdrawals/approved");
+      const payouts = await res.json();
+
+      const tbody = document.getElementById("payoutsList");
+      tbody.innerHTML = "";
+
+      if (payouts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">No approved withdrawals awaiting payment.</td></tr>`;
+        return;
+      }
+
+      payouts.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.creator_name}</td>
+          <td>${p.project_title}</td>
+          <td>₹${p.amount_request}</td>
+          <td>${p.bank_name || "N/A"}</td>
+          <td>****${p.account_number ? p.account_number.slice(-4) : "XXXX"}</td>
+          <td>${p.account_holder_name || "N/A"}</td>
+          <td>${p.ifsc_code || "N/A"}</td>
+          <td>${new Date(p.request_date).toLocaleString()}</td>
+          <td><button class="pay-btn" onclick="openConfirm(${p.request_id})">Pay Now</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+    } catch (err) {
+      console.error("Error loading payouts:", err);
+      showToast(" Failed to load payouts.");
+    }
+  }
+
+  let currentRequestId = null;
+
+  function openConfirm(requestId) {
+    currentRequestId = requestId;
+    document.getElementById("confirmModal").style.display = "flex";
+  }
+
+  document.getElementById("confirmYes").addEventListener("click", () => {
+    document.getElementById("confirmModal").style.display = "none";
+    payNow(currentRequestId);
+  });
+
+  document.getElementById("confirmNo").addEventListener("click", () => {
+    document.getElementById("confirmModal").style.display = "none";
+  });
+
+ async function payNow(requestId) {
+  // Store payout info in localStorage
+  localStorage.setItem("pendingPayout", JSON.stringify({ request_id: requestId }));
+  
+  // Redirect to loader page (new page like admin_loader.html)
+  window.location.href = "admin_loader.html";
+}
+
+  loadPayouts();
+</script>
+</body>
+</html>

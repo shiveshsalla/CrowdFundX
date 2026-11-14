@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Dashboard</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+
+    body { background: #f8f9fb; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #4a90e2, #357ABD);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { font-size: 1.6rem; }
+    
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Container */
+    .container { max-width: 1100px; margin: 25px auto; padding: 20px; animation: fadeIn 0.8s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .container h2 { color: #357ABD; margin-bottom: 15px; text-align: center; }
+
+    /* Updated Project Card Styling */
+  .project-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  }
+
+  .project-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #2f6feb;
+    margin-bottom: 8px;
+  }
+
+  .project-details {
+    font-size: 0.95rem;
+    color: #444;
+    margin-bottom: 8px;
+  }
+
+  .project-details b {
+    color: #222;
+  }
+
+  .status {
+    font-weight: bold;
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+  }
+  .approved { background: #d1f7d6; color: #207227; }
+  .rejected { background: #fdd6d6; color: #8a1c1c; }
+  .pending  { background: #fff3cd; color: #856404; }
+
+  .withdraw-note {
+    font-size: 0.85rem;
+    color: #777;
+    font-style: italic;
+    margin-top: 8px;
+  }
+
+  .withdraw-btn {
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.3s ease;
+  }
+  .withdraw-btn:hover {
+    background: #218838;
+  }
+    /* Buttons */
+    button {
+      padding: 8px 14px; border: none; border-radius: 6px;
+      font-size: 0.95rem; font-weight: 500; cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    button:hover { transform: translateY(-2px); }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 60px; right: -350px;
+      background: rgba(255,255,255,0.95); color: #333;
+      padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2000;
+      transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0; border-left: 5px solid #2f80ed;
+    }
+    .toast.show { right: 20px; opacity: 1; }
+
+     /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Creator Dashboard</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+       <a href="creator_transaction_history.html">Transaction History</a>
+      <a href="manage_credentials.html">Manage Credentials</a>
+      <a href="donation_received.html">Funds Raised</a>
+      <a href="create_project.html">Submit Your Idea</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Your Projects</h2>
+    <div id="projectsList"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+   <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user || user.role !== "creator") {
+      showToast("Access denied!");
+      setTimeout(() => window.location.href = "login.html", 1500);
+    }
+
+    const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast show";
+      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+    }
+
+    // Load projects
+    async function loadProjects() {
+      try {
+        const res = await fetch(`http://localhost:5000/creator/${user.user_id}/projects`);
+        if (!res.ok) throw new Error("Failed to load projects");
+
+        const projects = await res.json();
+        const container = document.getElementById("projectsList");
+        container.innerHTML = "";
+
+        if (projects.length === 0) {
+          container.innerHTML = "<p style='text-align:center;color:gray;'>📭 You haven't submitted any projects yet.</p>";
+          return;
+        }
+
+        projects.forEach(p => {
+          let statusClass = "pending";
+          if (p.status === "approved") statusClass = "approved";
+          else if (p.status === "rejected") statusClass = "rejected";
+
+          const div = document.createElement("div");
+          div.className = "project-card";
+          div.innerHTML = `
+            <div class="project-title">${p.title}</div>
+            <div class="project-details"><b>Description:</b> ${p.description}</div>
+            <div class="project-details"><b>Goal:</b> ₹${p.goal_amount}</div>
+            <div class="project-details"><b>Status:</b> <span class="status ${statusClass}">${p.status}</span></div>
+            ${
+              p.status === "approved"
+                ? `<button class="withdraw-btn" onclick="requestWithdrawal(${p.project_id}, '${p.title}')">Request Withdrawal</button>`
+                : `<p class="withdrawal-note"><i>Withdrawals available only after approval</i></p>`
+            }
+          `;
+          container.appendChild(div);
+        });
+
+      } catch (err) {
+        console.error(err);
+        showToast(" Error loading your projects.");
+      }
+    }
+
+    function requestWithdrawal(projectId, title) {
+      window.location.href = `request_withdraw.html?project_id=${projectId}&title=${encodeURIComponent(title)}`;
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>

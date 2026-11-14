@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>Create Project</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8f9fb; color: #333; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header { background: linear-gradient(90deg, #4a90e2, #357ABD); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.6rem; }
+
+    /* Menu + Dashboard wrapper */
+    .menu-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-icon {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background .2s ease;
+    }
+    
+    .menu-icon div { width: 26px; height: 3px; background: #fff; border-radius: 3px; }
+
+    .dashboard-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      right: 20px;
+      top: 58px;
+      background: #ffffff;
+      color: #333;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 180px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+      display: none;
+      animation: slideDown .25s ease forwards;
+      z-index: 1000;
+    }
+    .dropdown::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 18px;
+      border-width: 8px;
+      border-style: solid;
+      border-color: transparent transparent #ffffff transparent;
+    }
+    .dropdown a {
+      display: block;
+      text-decoration: none;
+      color: #2c3440;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .dropdown a:hover { background: #eef5ff; color: #2e6fd6; }
+    .dropdown.show { display: block; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Container */
+    .container { flex: 1; max-width: 700px; margin: 40px auto; padding: 25px; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); animation: fadeIn 0.8s ease-in;}
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    h2 { text-align: center; margin-bottom: 20px; color: #357ABD; }
+
+    /* Form */
+    form label { font-weight: 600; margin-top: 15px; display: block; }
+    form input, form textarea { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem; }
+    form textarea { min-height: 90px; resize: vertical; }
+    form input:focus, form textarea:focus { border-color: #4a90e2; outline: none; }
+    form button { margin-top: 20px; padding: 12px; width: 100%; background: #4a90e2; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    form button:hover { background: #357ABD; transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+    /* File Input */
+    input[type="file"] { padding: 8px; background: #f8f9fb; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; }
+    input[type="file"]:hover { border-color: #4a90e2; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 60px; right: -350px;
+      background: rgba(255,255,255,0.95); color: #333;
+      padding: 12px 18px; border-radius: 12px;
+      font-size: 15px; font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 2000; transition: right 0.5s ease, opacity 0.5s ease;
+      opacity: 0; border-left: 5px solid #2f80ed;
+    }
+    .toast.show { right: 20px; opacity: 1; }
+
+    /* Stepper */
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  padding: 10px;
+  background: #f1f5ff;
+  border-radius: 8px;
+}
+.step {
+  flex: 1;
+  text-align: center;
+  padding: 8px 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #777;
+  position: relative;
+  cursor: pointer;
+}
+.step.active {
+  color: #2f80ed;
+}
+.step::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -50%;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 3px;
+  background: #ccc;
+  z-index: -1;
+}
+.step:last-child::after { display: none; }
+.step.active::after {
+  background: #2f80ed;
+}
+.step-section {
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-buttons {
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.nav-buttons button {
+  background: #4a90e2;
+  color: white;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.nav-buttons button:hover {
+  background: #357ABD;
+}
+
+     /* Footer */
+    footer { background: #eee; padding: 15px; text-align: center; font-size: 0.9rem; color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Create Campaign</h1>
+    <!-- Hamburger + Dashboard -->
+    <div class="menu-wrapper" id="menuBtn" aria-label="Open menu" tabindex="0">
+      <div class="menu-icon">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="dashboard-text">Dashboard</span>
+    </div>
+
+    <!-- Dropdown links -->
+    <nav id="menuDropdown" class="dropdown" role="menu" aria-hidden="true">
+      <a href="creator_dashboard.html">Back</a>
+      <a href="index.html">Home</a>
+    </nav>
+
+  </header>
+
+  <div class="container">
+    <h2>Start Your Campaign</h2>
+
+    <div class="stepper">
+  <div class="step active">1. Basic Info</div>
+  <div class="step">2. Project Details</div>
+  <div class="step">3. Funding & Verification</div>
+</div>
+
+
+    <form id="campaignForm" enctype="multipart/form-data">
+  <!-- Step 1: Idea -->
+  <div class="step-section" data-step="0">
+    <input type="text" id="creator_name" placeholder="Your Name" required>
+    <input type="text" id="title" placeholder="Project Title" required>
+    <input type="email" id="contact_email" placeholder="Contact Email" required>
+    <input type="text" id="social_links" placeholder="Social Links (E.g., LinkedIn, Twitter etc)" required>
+    <div class="nav-buttons">
+      <button type="button" class="next-btn">Next ➡</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Details -->
+  <div class="step-section" data-step="1" style="display:none;">
+    <textarea id="description" placeholder="Project Description" required></textarea>
+    <textarea id="problem_statement" placeholder="Problem Statement" required></textarea>
+    <textarea id="solution_idea" placeholder="Solution Idea" required></textarea>
+    <textarea id="budget_breakdown" placeholder="Budget Breakdown" required></textarea>
+     <div class="nav-buttons">
+      <button type="button" class="prev-btn">⬅ Previous</button>
+      <button type="button" class="next-btn">Next ➡</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Submit -->
+  <div class="step-section" data-step="2" style="display:none;">
+    <input type="number" id="goal_amount" placeholder="Goal Amount" required>
+    <label>ID Proof (PDF/Image):</label>
+    <input type="file" id="id_proof" accept=".pdf,.jpg,.jpeg,.png" required>
+    <div class="nav-buttons">
+      <button type="button" class="prev-btn">⬅ Previous</button>
+      <button type="submit">Submit Campaign</button>
+    </div>
+  </div>
+</form>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+    <footer>
+    <p>&copy; 2025 CrowdFundX | DBMS Project</p>
+  </footer>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    // Stepper progression
+const steps = document.querySelectorAll(".step");
+const sections = document.querySelectorAll(".step-section");
+ const menuBtn = document.getElementById("menuBtn");
+  const dropdown = document.getElementById("menuDropdown");
+
+  function toggleMenu() {
+    const isOpen = dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", !isOpen);
+    dropdown.setAttribute("aria-hidden", isOpen ? "true" : "false");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  // Keyboard support
+  menuBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+      dropdown.classList.remove("show");
+      dropdown.setAttribute("aria-hidden", "true");
+    }
+  });
+
+let currentStep = 0;
+
+function showStep(index) {
+  currentStep = index;
+  sections.forEach((sec, i) => {
+    sec.style.display = i === index ? "block" : "none";
+  });
+  steps.forEach((step, i) => {
+    step.classList.toggle("active", i <= index);
+  });
+}
+
+// Validate fields inside a step
+function validateStep(stepIndex) {
+  const inputs = sections[stepIndex].querySelectorAll("input, textarea");
+  for (let input of inputs) {
+    if (!input.checkValidity()) {
+      input.reportValidity(); // ✅ highlight which field is missing
+      return false;
+    }
+  }
+  return true;
+}
+
+// Handle navigation (Next)
+document.querySelectorAll(".next-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (validateStep(currentStep)) { // ✅ Only move if valid
+      if (currentStep < sections.length - 1) {
+        showStep(currentStep + 1);
+      }
+    }
+  });
+});
+
+// Handle navigation (Previous)
+document.querySelectorAll(".prev-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (currentStep > 0) {
+      showStep(currentStep - 1);
+    }
+  });
+});
+
+// Stepper click (validate before jumping forward)
+steps.forEach((step, index) => {
+  step.addEventListener("click", () => {
+    if (index <= currentStep || validateStep(currentStep)) {
+      showStep(index);
+    }
+  });
+});
+
+// Start at step 0
+showStep(0);
+
+    if (!user || user.role !== "creator") {
+      showToast("Access denied!");
+      window.location.href = "login.html";
+    }
+
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast show";
+      setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+    }
+
+    document.getElementById("campaignForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append("user_id", user.user_id);
+      formData.append("creator_name", document.getElementById("creator_name").value);
+      formData.append("title", document.getElementById("title").value);
+      formData.append("description", document.getElementById("description").value);
+      formData.append("problem_statement", document.getElementById("problem_statement").value);
+      formData.append("solution_idea", document.getElementById("solution_idea").value);
+      formData.append("budget_breakdown", document.getElementById("budget_breakdown").value);
+      formData.append("contact_email", document.getElementById("contact_email").value);
+      formData.append("social_links", document.getElementById("social_links").value);
+      formData.append("goal_amount", document.getElementById("goal_amount").value);
+      formData.append("id_proof", document.getElementById("id_proof").files[0]);
+
+      try {
+        const res = await fetch("http://localhost:5000/projects", { method: "POST", body: formData });
+        if (res.ok) {
+          showToast("Campaign submitted! Waiting for admin approval.");
+          setTimeout(() => window.location.href = "creator_dashboard.html", 2000);
+        } else {
+          showToast("Failed to submit campaign.");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Server error. Try again.");
+      }
+    });
+  </script>
+</body>
+</html>

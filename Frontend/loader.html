@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Processing Payment...</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f7fb; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; }
+    h2 { color: #333; margin-bottom: 25px; font-size: 1.5rem; }
+    .loader {
+      display: flex; gap: 12px;
+    }
+    .dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, #4a90e2, #357ABD);
+      animation: bounce 0.6s infinite alternate;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { from { transform: scale(0.7); opacity: 0.6; } to { transform: scale(1.2); opacity: 1; } }
+
+    .note {
+      margin-top: 25px;
+      color: #555;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <h2>⏳ Processing your payment securely...</h2>
+  <div class="loader">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <p class="note">This may take a few seconds. Please don’t close this page.</p>
+
+<script>
+  const pendingPayment = JSON.parse(localStorage.getItem("pendingPayment"));
+  if (pendingPayment) {
+    fetch("http://localhost:5000/payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pendingPayment)
+    })
+    .then(res => res.json())
+    .then(async data => {
+      if (data.message) {
+        const contribRes = await fetch("http://localhost:5000/contributions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project_id: pendingPayment.project_id, user_id: pendingPayment.user_id, amount: pendingPayment.amount })
+        });
+        const contribData = await contribRes.json();
+        localStorage.setItem("lastReward", contribData.reward || "No reward");
+
+        setTimeout(() => { window.location.href = "thankyou.html"; }, 3000);
+      } else {
+        window.location.href = "contributor.html";
+      }
+      localStorage.removeItem("pendingPayment");
+    })
+    .catch(() => { window.location.href = "contributor.html"; });
+  }
+</script>
+</body>
+</html>
