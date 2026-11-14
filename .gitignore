@@ -34,5 +34,3 @@ dist/
 build/
 coverage/
 
-# Keep personal academic report private
-Docs/Report.pdf
